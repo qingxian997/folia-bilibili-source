@@ -38,7 +38,7 @@ bilibili API
 | `client.mjs` | 渲染进程入口，default export `activate(folium)` |
 | `index.cjs` | 主进程，`handle(name, fn)` 注册 RPC，`mod.json` 的 main |
 | `lib/*.mjs` | 渲染侧纯函数模块，测试直接 import |
-| `lib/*.cjs` | 主进程模块（cookie、store、asar、update、feed、proxyStream、memoCache） |
+| `lib/*.cjs` | 主进程模块（cookie、store、asar、feed、proxyStream、memoCache） |
 | `vendor/qrcode.mjs` | 二维码生成，第三方，勿改 |
 | `test/*.test.mjs` | `node:test` + jsdom，按模块一文件 |
 | `scripts/test.mjs` | 跑全部测试 |

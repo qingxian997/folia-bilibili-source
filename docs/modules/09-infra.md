@@ -98,85 +98,29 @@ Cookie 落在哪。三级顺序：
 
 ---
 
-## `lib/update.cjs`（205 行，主进程）
+## 更新：交给宿主模组市场（2.1.0 起）
 
-### 职责
+`lib/update.cjs` 和 `lib/afterInstall.mjs` 已删除，`update.*` RPC 也一并移除。
 
-GitHub Release 更新检查与下载（纯逻辑 + 注入 IO）。
-主进程负责访问 GitHub、下载 zip、校验 sha256；客户端负责调宿主的
-`installModFromZip`。
+Folia 0.8.4 的模组市场（`electron/modSystem/market.cjs`）读 folium-compound 的
+`catalog.json`。Awesome-Folia 条目带 `download`：
 
-### 导出
-
-| 导出 | 作用 |
-| --- | --- |
-| `createUpdateService(options)` | 返回 `{ check, state, download, skip }` |
-
-内部辅助：`parseVersion` / `compareVersions` / `checksumOf` / `releaseInfo` / `sha256OfFile`。
-
-### 流程
-
-```text
-check(force)
-  → GET /repos/.../releases/latest
-  → 比较版本（预发布不占 latest，所以要读 /releases 列表）
-  → 找 asset 里的 bilibili-<ver>.zip 与 SHA256SUMS
-  → 返回 { available, version, notes, asset, digest }
-
-download()
-  → 下载到临时目录
-  → 校验 sha256，不匹配直接丢弃
-  → 返回本地路径
-
-client: installModFromZip(path)
+```js
+{ url: 'https://github.com/<owner>/<repo>/releases/download/<tag>/<id>-<version>.zip',
+  version, sha256, size }
 ```
 
-### 已知坑
+市场只认「仓库 Release 资产 + 目录钉住的 size / sha256」，下载后交给
+`zipInstall` 的 `expect: { id, version, unsigned: true }` 安装。装完照例是 disabled，
+由用户在模组管理里确认信任。
 
-- **升级后必然落到 disabled**：宿主替换文件后旧 approval 与新 digest 不匹配。
-  要在客户端主动 `setEnabled` 触发信任确认，不要自己去写 trust 记录（见下面的 `afterInstall`）。
-- 预发布版本不占 `/releases/latest`，要读 `/releases` 列表再挑。
-- 校验和必须来自 Release 正文或同名 `.sha256` 资产，不能只信文件大小。
-- 下载失败要保留旧版本可用，不要先删再下。
+模组自己下载 zip 会绕过这套校验，所以在 2.1.0 删掉；界面上只留一句「去市场更新」。
 
-### 测试
+### 为什么不再自己装
 
-`test/update.test.mjs`。
-
----
-
-## `lib/afterInstall.mjs`（渲染侧，33 行）
-
-### 职责
-
-更新装完之后，替用户把开关再打开一次。
-
-宿主认为「换了文件 = 旧信任作废」，`installModFromZip()` 只替换文件和重载，
-换完一定落到 disabled，而且**不会**弹确认——弹确认的代码在宿主 `setModEnabled()` 里，
-只有用户手动点开关才会走到。所以更新完，用户看到的是「模组没了」。
-
-### 导出
-
-| 导出 | 作用 |
-| --- | --- |
-| `ensureEnabledAfterInstall({ mods, id, onManual })` | 调 `mods.setEnabled(id, true)`；拿不到接口或抛错时走 `onManual`，返回 `'enabled'` / `'manual'` |
-
-### 规则
-
-- **只按开关，不写信任记录。** 信任是宿主的安全边界，绕过会带来更大的问题。
-- `setEnabled` 在已启用时是空操作；刚更新过时它会弹宿主的原生确认。
-- 不存在 `mods.setEnabled` 的老宿主：走 `onManual`，界面上说清「设置 → 模组 → bilibili 打开开关」。
-
-### 调用点
-
-`client.mjs` 的 `installUpdate()`：`installModFromZip` 完成 → 等 600ms 让宿主落盘 →
-`enableAfterInstall()`。
-
-### 测试
-
-`test/afterInstall.test.mjs`：正常启用、无接口、无 `electron.mods`、`setEnabled` 抛错四条分支。
-
----
+- 目录里钉了 size 和 sha256，市场下载的是同一份包，不必重复校验逻辑
+- 自带更新要访问 `api.github.com`，受限网络下经常失败（本机实测过）
+- 两条更新路径会让用户看到两套「有新版本」提示
 
 ## `lib/link.mjs`（44 行）
 

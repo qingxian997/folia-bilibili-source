@@ -14,14 +14,13 @@
 | [06-host-adapt](06-host-adapt.md) | `hostAdaptation`、`tabLabel`、`homeTab`、`searchTabs`、`hostlib` | 页签不改名、推荐没藏、书库墙空白 |
 | [07-ui](07-ui.md) | `settingsPanel.mjs` | 改设置面板 |
 | [08-net](08-net.md) | `proxyStream.cjs`、`cookie.cjs`、`bvid.cjs` | 音频中断、登录掉线 |
-| [09-infra](09-infra.md) | `store`、`memoCache`、`asar`、`update`、`afterInstall`、`link` | 缓存、自更新、chunk 查找 |
+| [09-infra](09-infra.md) | `store`、`memoCache`、`asar`、`link` | 缓存、chunk 查找、链接解析 |
 | [10-vendor](10-vendor.md) | `vendor/qrcode.mjs` | 二维码 |
 
 ## 文件 → 文档
 
 ```text
 lib/asar.cjs                → 09
-lib/afterInstall.mjs        → 09
 lib/bvid.cjs                → 08
 lib/collected.mjs           → 02
 lib/collections.mjs         → 01
@@ -44,7 +43,6 @@ lib/settingsPanel.mjs       → 07
 lib/store.cjs               → 09
 lib/tabLabel.mjs            → 06
 lib/title.mjs               → 04
-lib/update.cjs              → 09
 vendor/qrcode.mjs           → 10
 ```
 

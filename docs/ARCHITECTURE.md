@@ -25,7 +25,7 @@
 │    ├─ 凭据：store.cjs（secret 优先）+ cookie.cjs          │
 │    ├─ 缓存：state.views / 封面 / memoCache.cjs            │
 │    ├─ 音频：直连 or 本机中转（proxyStream.cjs）           │
-│    └─ 更新：update.cjs                                    │
+│    └─ 更新：交给宿主模组市场，不再自带                     │
 └───────────────────────────┬──────────────────────────────┘
                             │ https
                      api.bilibili.com
@@ -142,6 +142,12 @@ bilibili 的音频流 id 与用户档位不是一一对应：
 
 硬约束：`lyrics.lines` 每行必须带 `words` 数组，缺了宿主渲染期直接崩。
 `client.mjs` 启动时有自愈逻辑，会修复旧缓存里的坏行。
+
+## 更新
+
+2.1.0 起模组**不再自带更新器**。Folia 0.8.4 的模组市场读 folium-compound 的
+`catalog.json`，Awesome-Folia 条目带 `download`（GitHub Release 资产 + size + sha256），
+点「安装」就是安装或更新到目录版本。模组自己下载 zip 会绕过这套校验，没必要也不该留。
 
 ## 宿主适配层
 

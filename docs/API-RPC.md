@@ -92,10 +92,9 @@
 | --- | --- | --- |
 | `assets` | `{ match }` | `{ files[] }`，在宿主 asar 里按名字找 chunk |
 | `clearCache` | — | `{ ok: true }` |
-| `update.check` | `{ force }` | 更新状态对象 |
-| `update.state` | — | 同上，不联网 |
-| `update.download` | — | 下载 + 校验 sha256 后的本地路径 |
-| `update.skip` | `{ version }` | 记录跳过的版本 |
+
+2.1.0 起没有 `update.*`：更新交给 Folia 的模组市场（`installFromMarket(modId)`），
+模组不再自己下载 zip。
 
 `assets` 是歌词源注册的第三层兜底：入口 chunk 文本找不到
 `loginDiagnosticReport-*.js` 时，用它直接在 asar 里按文件名找。
